@@ -36,6 +36,8 @@
 
 ## アイコン
 
+アイコンの絵は AI で生成した画像です。
+
 元の絵は `assets/icon-source.jpg`。`scripts/icon-from-image.swift` が、絵を macOS の標準の角丸（1024px の中の 824px、角の半径 185px）いっぱいに広げて切り抜き、`assets/icon.png` を作ります。標準の形でないと、macOS 26 では灰色の台座に乗せられて小さく表示されるためです。`build.sh` がそこから `.icns` を作ります。
 
 ```sh
