@@ -55,3 +55,7 @@ build/icon-from-image assets/icon-source.jpg assets/icon.png
 ```
 
 ログイン時に起動の登録を外し、アプリ本体・設定・許可を消します。デスクトップなどにある元のスクショは消えません。
+
+## ライセンス
+
+[MIT License](LICENSE)
