@@ -58,6 +58,22 @@ final class FlowModel: ObservableObject {
     /// 拡大表示中の1枚（nil ならカバーフロー）
     @Published var zoomed: Shot?
 
+    /// コピーボタンを押した直後（「コピーしました」を見せる）
+    @Published var copied = false
+    /// ビューアを閉じる処理（AppDelegate が入れる）
+    var closeViewer: () -> Void = {}
+
+    /// コピーして、少しだけ「コピーしました」を見せてからビューアを閉じる
+    func copyAndClose(_ shot: Shot) {
+        guard !copied else { return }
+        store.copyToPasteboard(shot)
+        copied = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            self.closeViewer()
+            self.copied = false
+        }
+    }
+
     func zoom(_ shot: Shot?) {
         withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) { zoomed = shot }
     }
@@ -126,19 +142,36 @@ struct FlowView: View {
             Color.black.opacity(zoomDim)
                 .contentShape(Rectangle())
                 .onTapGesture { model.zoom(nil) }
-            AsyncShotImage(url: shot.url, maxPixel: ImageCache.full)
-                .frame(maxWidth: size.width - 120, maxHeight: size.height - 120)
-                .shadow(color: .black.opacity(0.6), radius: 24, y: 8)
-                // 画像の上のクリックでは戻らない。ドラッグでほかのアプリへ渡せる
-                .overlay(DragOutView(shot: shot, onDropped: close, menu: {
-                    let m = NSMenu()
-                    m.addItem(MenuAction.item("プレビューで開く") { NSWorkspace.shared.open(shot.url) })
-                    m.addItem(MenuAction.item("コピー") { store.copyToPasteboard(shot) })
-                    m.addItem(MenuAction.item("Finder で表示") { store.reveal(shot) })
-                    return m
-                }))
-                .help("ドラッグでほかのアプリに渡せます")
-                .id(shot.id)
+            VStack(spacing: 18) {
+                AsyncShotImage(url: shot.url, maxPixel: ImageCache.full)
+                    .frame(maxWidth: size.width - 120, maxHeight: size.height - 190)
+                    .shadow(color: .black.opacity(0.6), radius: 24, y: 8)
+                    // 画像の上のクリックでは戻らない。ドラッグでほかのアプリへ渡せる
+                    .overlay(DragOutView(shot: shot, onDropped: close, menu: {
+                        let m = NSMenu()
+                        m.addItem(MenuAction.item("プレビューで開く") { NSWorkspace.shared.open(shot.url) })
+                        m.addItem(MenuAction.item("コピー") { model.copyAndClose(shot) })
+                        m.addItem(MenuAction.item("Finder で表示") { store.reveal(shot) })
+                        return m
+                    }))
+                    .help("ドラッグでほかのアプリに渡せます")
+                    .id(shot.id)
+
+                // コピーしたらビューアを閉じる
+                Button { model.copyAndClose(shot) } label: {
+                    Label(model.copied ? "コピーしました" : "コピー",
+                          systemImage: model.copied ? "checkmark" : "doc.on.doc")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 9)
+                        .background(model.copied ? Color.green.opacity(0.85) : Color.white.opacity(0.18), in: Capsule())
+                        .overlay(Capsule().stroke(.white.opacity(0.3), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .help("クリップボードにコピーして閉じる（⌘C）")
+                .animation(.easeOut(duration: 0.15), value: model.copied)
+            }
         }
     }
 

@@ -31,6 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         watcher.onImport = { [weak self] in self?.setIcon(flash: true) }
         watcher.start()
 
+        // 拡大表示でコピーしたあとにビューアを閉じる
+        model.closeViewer = { [weak self] in self?.closeFlow() }
+
         // ショートカットキー：押すたびに開く／閉じる
         HotKeyCenter.shared.action = { [weak self] in
             guard let self else { return }
@@ -261,7 +264,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if let s = m.centerShot { NSWorkspace.shared.open(s.url) }
         case (_, "v") where !cmd: toggleVertical()
         case (_, "c") where cmd:
-            if let s = m.centerShot { ShotStore.shared.copyToPasteboard(s) }
+            if let z = m.zoomed { m.copyAndClose(z) }                        // 拡大中はコピーして閉じる
+            else if let s = m.centerShot { ShotStore.shared.copyToPasteboard(s) }
         case (51, _), (117, _):                                                 // Delete
             if let s = m.centerShot {
                 let i = m.centerIndex
