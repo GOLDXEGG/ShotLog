@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(kVertical) private var vertical = false
     @AppStorage(kDim) private var dim = 0.5
     @AppStorage(kZoomDim) private var zoomDim = 0.55
+    @AppStorage(Updater.kAuto) private var autoUpdate = true
     @State private var login = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
@@ -49,6 +50,13 @@ struct SettingsView: View {
                 Toggle("ログイン時に起動", isOn: Binding(get: { login }, set: setLogin))
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
+                }
+            }
+
+            Section("アップデート") {
+                Toggle("アップデートを自動で確認する（1日1回）", isOn: $autoUpdate)
+                LabeledContent("バージョン \(Updater.currentVersion)") {
+                    Button("今すぐ確認") { Updater.check(userInitiated: true) }
                 }
             }
 

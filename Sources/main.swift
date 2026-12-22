@@ -31,6 +31,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         watcher.onImport = { [weak self] in self?.setIcon(flash: true) }
         watcher.start()
 
+        // アップデートの自動確認（起動の少しあと、その後は1時間ごとに「1日たったか」を見る）
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { Updater.checkIfDue() }
+        Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in Updater.checkIfDue() }
+        Updater.runTestHooks()
+
         // 拡大表示でコピーしたあとにビューアを閉じる
         model.closeViewer = { [weak self] in self?.closeFlow() }
 
@@ -89,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         m.addItem(vertical)
         m.addItem(.separator())
         m.addItem(NSMenuItem(title: "保存フォルダを開く", action: #selector(openStoreFolder), keyEquivalent: ""))
+        m.addItem(NSMenuItem(title: "アップデートを確認…", action: #selector(checkUpdates), keyEquivalent: ""))
         m.addItem(NSMenuItem(title: "設定…", action: #selector(openSettings), keyEquivalent: ","))
         m.addItem(.separator())
         m.addItem(NSMenuItem(title: "ShotLog を終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
@@ -110,6 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc private func openStoreFolder() { NSWorkspace.shared.open(ShotStore.shared.dir) }
+    @objc private func checkUpdates() { Updater.check(userInitiated: true) }
 
     // MARK: 設定画面
 
@@ -330,7 +337,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--login"), i + 1 < CommandLine.
     exit(0)
 }
 
-UserDefaults.standard.register(defaults: [kVertical: false])
+UserDefaults.standard.register(defaults: [kVertical: false, Updater.kAuto: true])
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

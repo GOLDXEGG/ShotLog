@@ -49,6 +49,20 @@ build/icon-from-image assets/icon-source.jpg assets/icon.png
 
 （`scripts/make-icon.swift` は最初に作った、コードで描くアイコンです）
 
+## アップデート
+
+ShotLog は 1 日 1 回、GitHub の [Releases](https://github.com/GOLDXEGG/ShotLog/releases) に新しい版がないか確認します（設定でオフにできます。メニューの「アップデートを確認…」でいつでも確認できます）。新しい版があれば知らせ、「アップデート」を押すとダウンロードして入れ替え、起動し直します。
+
+安全のため、ダウンロードしたアプリが **今のアプリと同じ開発者の証明書で署名されているとき** だけ入れ替えます。自分でビルドした（別の証明書・アドホック署名の）ShotLog では自動では入れ替わらず、リリースページを案内します。
+
+### リリースの出し方
+
+```sh
+./release.sh 1.2.0
+```
+
+Info.plist のバージョンを上げて `build/ShotLog-1.2.0.zip` を作ります。GitHub で `v1.2.0` というタグのリリースを作り、この zip を添付すれば配信されます。
+
 ## アンインストール
 
 ```sh
